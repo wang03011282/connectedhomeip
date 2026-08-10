@@ -22,6 +22,7 @@ executable("thermostat-app") {
     "${chip_root}/examples/thermostat/thermostat-common/src/thermostat-hold-delegate-impl.cpp",
     "${chip_root}/examples/thermostat/thermostat-common/src/thermostat-occupancy-delegate-impl.cpp",
     "${chip_root}/examples/thermostat/thermostat-common/src/thermostat-presets-delegate-impl.cpp",
+    "${chip_root}/examples/thermostat/thermostat-common/src/thermostat-sensors-delegate-impl.cpp",
     "${chip_root}/examples/thermostat/thermostat-common/src/thermostat-setpoints-delegate-impl.cpp",
     "${chip_root}/examples/thermostat/thermostat-common/src/thermostat-suggestions-delegate-impl.cpp",
     "../../linux/include/low-power/LowPowerManager.cpp",
