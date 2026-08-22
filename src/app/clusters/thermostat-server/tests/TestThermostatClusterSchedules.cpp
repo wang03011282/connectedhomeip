@@ -362,8 +362,16 @@ TEST_F(TestThermostatClusterSchedules, SetActiveScheduleRequestWithUnknownHandle
 
     auto result     = mTester.Invoke(request);
     auto statusCode = result.GetStatusCode();
-    ASSERT_TRUE(statusCode.has_value());
-    EXPECT_EQ(statusCode->GetStatus(), Status::InvalidCommand);
+    // Explicitly checked via if/else (rather than ASSERT_TRUE(statusCode.has_value())) since clang-tidy's
+    // bugprone-unchecked-optional-access does not recognize ASSERT_TRUE as a value-establishing check.
+    if (statusCode.has_value())
+    {
+        EXPECT_EQ(statusCode->GetStatus(), Status::InvalidCommand);
+    }
+    else
+    {
+        FAIL();
+    }
 }
 
 TEST_F(TestThermostatClusterSchedules, WriteToSchedulesOutsideAtomicWriteIsRejected)
