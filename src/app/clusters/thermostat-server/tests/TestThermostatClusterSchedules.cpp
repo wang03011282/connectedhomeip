@@ -333,11 +333,11 @@ TEST_F(TestThermostatClusterSchedules, SchedulesAttributePresentWhenFeatureEnabl
 
 TEST_F(TestThermostatClusterSchedules, ReadNumberOfSchedulesAndTransitions)
 {
-    uint8_t numberOfSchedules;
+    uint8_t numberOfSchedules = 0;
     ASSERT_EQ(mTester.ReadAttribute(NumberOfSchedules::Id, numberOfSchedules), CHIP_NO_ERROR);
     EXPECT_EQ(numberOfSchedules, kTestMaxSchedules);
 
-    uint8_t numberOfTransitions;
+    uint8_t numberOfTransitions = 0;
     ASSERT_EQ(mTester.ReadAttribute(NumberOfScheduleTransitions::Id, numberOfTransitions), CHIP_NO_ERROR);
     EXPECT_EQ(numberOfTransitions, kTestMaxTransitions);
 
@@ -360,9 +360,10 @@ TEST_F(TestThermostatClusterSchedules, SetActiveScheduleRequestWithUnknownHandle
     const uint8_t handle[] = { 0x42 };
     request.scheduleHandle = ByteSpan(handle);
 
-    auto result = mTester.Invoke(request);
-    ASSERT_TRUE(result.status.has_value());
-    EXPECT_EQ(result.GetStatusCode()->GetStatus(), Status::InvalidCommand);
+    auto result     = mTester.Invoke(request);
+    auto statusCode = result.GetStatusCode();
+    ASSERT_TRUE(statusCode.has_value());
+    EXPECT_EQ(statusCode->GetStatus(), Status::InvalidCommand);
 }
 
 TEST_F(TestThermostatClusterSchedules, WriteToSchedulesOutsideAtomicWriteIsRejected)
@@ -595,7 +596,7 @@ TEST_F(TestThermostatClusterSchedules, OnAtomicWriteCommitCommitsPendingSchedule
     // mCluster is started against mTestContext (not mTester's own internal context, which FabricTestFixture
     // doesn't share), so dirty-attribute tracking has to be observed through mTestContext's listener rather
     // than mTester.IsAttributeDirty().
-    const auto & clusterPath = mCluster.GetPaths()[0];
+    const ConcreteClusterPath clusterPath = mCluster.GetPaths()[0];
     ConcreteAttributePath schedulesPath(clusterPath.mEndpointId, clusterPath.mClusterId, Schedules::Id);
     EXPECT_FALSE(mTestContext.ChangeListener().IsDirty(schedulesPath));
     EXPECT_EQ(mCluster.OnAtomicWriteCommit(Schedules::Id), Status::Success);
