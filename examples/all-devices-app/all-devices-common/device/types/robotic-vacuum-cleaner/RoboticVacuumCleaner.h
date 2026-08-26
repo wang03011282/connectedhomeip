@@ -17,26 +17,54 @@
 
 #pragma once
 
+#include <app/clusters/mode-base-server/AppDelegate.h>
+#include <app/clusters/mode-base-server/ModeBaseCluster.h>
 #include <app/clusters/operational-state-server/RvcOperationalStateCluster.h>
+#include <app/clusters/service-area-server/ServiceAreaCluster.h>
+#include <app/clusters/service-area-server/service-area-delegate.h>
 #include <device/api/SingleEndpoint.h>
-#include <device/capabilities/operational-state/impl/LoggingRvcOperationalStateDelegate.h>
+#include <device/types/robotic-vacuum-cleaner/impl/LoggingServiceAreaStorageDelegate.h>
 
 namespace chip::app {
 
+// Generic RVC device: owns the mandatory clusters and wires them to whatever delegate
+// implementation is supplied. All device-specific simulation behavior lives in the delegate
+// implementation (see impl/SimulatedRoboticVacuumCleaner.h), not here.
 class RoboticVacuumCleaner : public SingleEndpoint
 {
 public:
-    RoboticVacuumCleaner();
+    struct Config
+    {
+        Clusters::OperationalState::OperationalStateCluster::Delegate & operationalStateDelegate;
+        Clusters::ServiceArea::Delegate & serviceAreaDelegate;
+        Clusters::ModeBase::AppDelegate & runModeDelegate;
+        Clusters::ModeBase::AppDelegate & cleanModeDelegate;
+    };
+
+    explicit RoboticVacuumCleaner(const Config & config);
     ~RoboticVacuumCleaner() override = default;
 
     CHIP_ERROR Register(EndpointId endpoint, CodeDrivenDataModelProvider & provider, EndpointComposition composition = {}) override;
     void Unregister(CodeDrivenDataModelProvider & provider) override;
 
     Clusters::RvcOperationalState::RvcOperationalStateCluster & OperationalState() { return mOperationalStateCluster.Cluster(); }
+    Clusters::ServiceArea::ServiceAreaCluster & GetServiceAreaCluster() { return mServiceAreaCluster.Cluster(); }
+    Clusters::ModeBaseCluster & RunMode() { return mRunModeCluster.Cluster(); }
+    Clusters::ModeBaseCluster & CleanMode() { return mCleanModeCluster.Cluster(); }
 
 private:
-    Clusters::OperationalState::LoggingRvcOperationalStateDelegate mDelegate;
+    Clusters::OperationalState::OperationalStateCluster::Delegate & mOperationalStateDelegate;
     LazyRegisteredServerCluster<Clusters::RvcOperationalState::RvcOperationalStateCluster> mOperationalStateCluster;
+
+    Clusters::ServiceArea::LoggingServiceAreaStorageDelegate mServiceAreaStorageDelegate;
+    Clusters::ServiceArea::Delegate & mServiceAreaDelegate;
+    LazyRegisteredServerCluster<Clusters::ServiceArea::ServiceAreaCluster> mServiceAreaCluster;
+
+    Clusters::ModeBase::AppDelegate & mRunModeDelegate;
+    LazyRegisteredServerCluster<Clusters::ModeBaseCluster> mRunModeCluster;
+
+    Clusters::ModeBase::AppDelegate & mCleanModeDelegate;
+    LazyRegisteredServerCluster<Clusters::ModeBaseCluster> mCleanModeCluster;
 };
 
 } // namespace chip::app
