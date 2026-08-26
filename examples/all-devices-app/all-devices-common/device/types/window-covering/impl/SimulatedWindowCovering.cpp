@@ -136,12 +136,11 @@ CHIP_ERROR SimulatedWindowCovering::HandleStopMotion()
 
     auto currentLift = cluster.GetCurrentPositionLiftPercent100ths();
     auto currentTilt = cluster.GetCurrentPositionTiltPercent100ths();
-    auto opStatus    = cluster.GetOperationalStatus();
 
     ChipLogProgress(DeviceLayer,
                     "WindowCovering: Halted. Frozen State -> Lift: %" PRIu16 ", Tilt: %" PRIu16 " | OpStatus raw=0x%02X",
                     currentLift.IsNull() ? static_cast<uint16_t>(0) : currentLift.Value(),
-                    currentTilt.IsNull() ? static_cast<uint16_t>(0) : currentTilt.Value(), opStatus.Raw());
+                    currentTilt.IsNull() ? static_cast<uint16_t>(0) : currentTilt.Value(), cluster.GetOperationalStatus().Raw());
 
     return CHIP_NO_ERROR;
 }
@@ -193,12 +192,12 @@ void SimulatedWindowCovering::TimerFired()
         }
 
         cluster.SetCurrentPositionLiftPercent100ths(DataModel::Nullable<Percent100ths>(currentVal));
-        auto opStatus = cluster.GetOperationalStatus();
         ChipLogProgress(DeviceLayer,
                         "WindowCovering: Simulating Lift -> %" PRIu16 " / Target %" PRIu16
                         " | OpStatus raw=0x%02X (global=%u, lift=%u)",
-                        currentVal, targetVal, opStatus.Raw(), opStatus.GetField(OperationalStatus::kGlobal),
-                        opStatus.GetField(OperationalStatus::kLift));
+                        currentVal, targetVal, cluster.GetOperationalStatus().Raw(),
+                        cluster.GetOperationalStatus().GetField(OperationalStatus::kGlobal),
+                        cluster.GetOperationalStatus().GetField(OperationalStatus::kLift));
 
         if (currentVal == targetVal)
         {
@@ -225,12 +224,12 @@ void SimulatedWindowCovering::TimerFired()
         }
 
         cluster.SetCurrentPositionTiltPercent100ths(DataModel::Nullable<Percent100ths>(currentVal));
-        auto opStatus = cluster.GetOperationalStatus();
         ChipLogProgress(DeviceLayer,
                         "WindowCovering: Simulating Tilt -> %" PRIu16 " / Target %" PRIu16
                         " | OpStatus raw=0x%02X (global=%u, tilt=%u)",
-                        currentVal, targetVal, opStatus.Raw(), opStatus.GetField(OperationalStatus::kGlobal),
-                        opStatus.GetField(OperationalStatus::kTilt));
+                        currentVal, targetVal, cluster.GetOperationalStatus().Raw(),
+                        cluster.GetOperationalStatus().GetField(OperationalStatus::kGlobal),
+                        cluster.GetOperationalStatus().GetField(OperationalStatus::kTilt));
 
         if (currentVal == targetVal)
         {
