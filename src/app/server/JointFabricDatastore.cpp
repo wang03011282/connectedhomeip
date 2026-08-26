@@ -785,7 +785,10 @@ CHIP_ERROR JointFabricDatastore::ContinueRefresh()
 
         if (mRefreshingNodeKeySetDeletionIndex < mRefreshingNodeKeySetDeletions.size())
         {
-            const auto [nodeIdToErase, groupKeySetIdToErase] = mRefreshingNodeKeySetDeletions[mRefreshingNodeKeySetDeletionIndex];
+            // Structured bindings cannot be captured by lambdas prior to C++20.
+            const auto & nodeKeySetDeletion = mRefreshingNodeKeySetDeletions[mRefreshingNodeKeySetDeletionIndex];
+            NodeId nodeIdToErase            = nodeKeySetDeletion.first;
+            uint16_t groupKeySetIdToErase   = nodeKeySetDeletion.second;
             Clusters::JointFabricDatastore::Structs::DatastoreNodeKeySetEntryStruct::Type nullEntry{ 0 };
             CHIP_ERROR syncErr =
                 mDelegate->SyncNode(nodeIdToErase, nullEntry, [this, nodeIdToErase, groupKeySetIdToErase](CHIP_ERROR innerErr) {
