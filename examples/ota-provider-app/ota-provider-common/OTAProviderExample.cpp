@@ -494,9 +494,19 @@ void OTAProviderExample::HandleQueryImage(app::CommandHandler * commandObj, cons
     // Guarantees that either a response or an error status is sent
     SendQueryImageResponse(commandObj, commandPath, commandData);
 
-    // After the first response is sent, default to these values for subsequent queries
-    mQueryImageStatus          = OTAQueryStatus::kUpdateAvailable;
-    mDelayedQueryActionTimeSec = 0;
+    // After the first response is sent, default to UpdateAvailable for subsequent queries
+    // (unless persistence keeps the configured status). Kept in a small method so the
+    // persistence behaviour is unit-testable without the server/BDX machinery above.
+    ApplyQueryImageStatusAfterResponse();
+}
+
+void OTAProviderExample::ApplyQueryImageStatusAfterResponse()
+{
+    if (!mPersistQueryImageStatus)
+    {
+        mQueryImageStatus          = OTAQueryStatus::kUpdateAvailable;
+        mDelayedQueryActionTimeSec = 0;
+    }
 }
 
 void OTAProviderExample::HandleApplyUpdateRequest(app::CommandHandler * commandObj, const app::ConcreteCommandPath & commandPath,
