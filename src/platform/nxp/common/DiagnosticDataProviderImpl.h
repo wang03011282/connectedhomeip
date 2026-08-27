@@ -68,6 +68,9 @@ public:
     CHIP_ERROR GetWiFiOverrunCount(uint64_t & overrunCount) override;
     CHIP_ERROR GetWiFiPacketUnicastRxCount(uint32_t & packetUnicastRxCount) override;
     CHIP_ERROR GetWiFiCurrentMaxRate(uint64_t & currentMaxRate) override;
+
+private:
+    bool IsWiFiStaConnected();
 #endif /* CHIP_DEVICE_CONFIG_ENABLE_WPA */
 #if CONFIG_CHIP_ETHERNET
     /**
